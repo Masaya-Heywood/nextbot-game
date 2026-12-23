@@ -49,21 +49,20 @@ export function attachMultiplayer(server, dev = false) {
         if (msg.type === 'join') {
           const code = typeof msg.code === 'string' ? msg.code.trim().toUpperCase() : ''
           const target = rooms.get(code)
-          if (!target || !target.game.state.code) return error('Room not found.')
+          if (!target) return error('Room not found.')
           if (target.game.state.phase !== 'lobby') return error('Game already started.')
           if (target.sockets.size >= 4) return error('Room is full.')
           room = target
-        } else if (msg.type === 'create' || msg.type === 'solo') {
-          const code = msg.type === 'solo' ? '' : roomCode(rooms)
+        } else if (msg.type === 'create') {
+          const code = roomCode(rooms)
           room = { game: new Game(code), sockets: new Set() }
-          rooms.set(code || id, room)
+          rooms.set(code, room)
         } else {
           return error('Create or join a room first.')
         }
         const name = typeof msg.name === 'string' ? msg.name.trim().slice(0, 16) : ''
         room.sockets.add(ws)
         room.game.join(id, name || 'Player')
-        if (msg.type === 'solo') room.game.start()
         ws.send(JSON.stringify({ type: 'welcome', id }))
       } else if (msg.type === 'input') {
         return room.game.input(id, msg)
@@ -71,9 +70,6 @@ export function attachMultiplayer(server, dev = false) {
         if (room.game.state.host !== id) return error('Only the host can start.')
         if (room.game.state.phase === 'playing') return error('Game already started.')
         room.game.start()
-      } else if (msg.type === 'pause') {
-        if (room.game.state.code) return
-        room.game.pause(msg.paused)
       } else {
         return error('Invalid message.')
       }
@@ -83,7 +79,7 @@ export function attachMultiplayer(server, dev = false) {
       if (!room) return
       room.sockets.delete(ws)
       room.game.leave(id)
-      if (room.sockets.size === 0) rooms.delete(room.game.state.code || id)
+      if (room.sockets.size === 0) rooms.delete(room.game.state.code)
       else broadcast(room)
     })
   })

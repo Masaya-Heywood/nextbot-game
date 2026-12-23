@@ -4,6 +4,7 @@ import {
   Pause, Play, Settings, Timer, UsersRound, Volume2, VolumeX, X, Zap, Copy, createIcons,
 } from 'lucide'
 import { olives } from '../world.js'
+import { Game } from '../game.js'
 import { applySettings, settings, sound, unlock } from './audio.js'
 import { bindInput, camera, lock, movement, resetInput } from './input.js'
 import { clock, updateHud } from './hud.js'
@@ -16,7 +17,7 @@ const drawIcons = ()=>createIcons({icons})
 const button = (id,label,primary=false)=>
   `<button class="action ${primary?'primary':''}" id="${id}">${label}</button>`
 const playing = ()=>state?.phase === 'playing' && !panel.open
-let state, scene, socket, id, cancel, toastTimeout
+let state, scene, socket, solo, id, cancel, toastTimeout
 let seq = 0, previousFrame = 0, lastSend = 0, firstFrame = true
 
 function toast(message) {
@@ -41,7 +42,6 @@ panel.oncancel = e=>{
   cancel()
 }
 panel.onclick = e=>{
-  if (e.target === panel && !panel.getBoundingClientRect().toJSON) return
   if (e.target !== panel) return
   const rect = panel.getBoundingClientRect()
   if (e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom) cancel()
@@ -172,20 +172,20 @@ function results() {
   const host = state.host === id
   const escaped = state.players.filter(p=>p.status==='escaped')
   show(won ? 'Extraction complete' : 'Caught!',`
-    <p>${won?'You made it out of the warehouse.':'The Nextbot caught every runner.'}</p>
+    <p>${won?'The team escaped the warehouse!':'The Nextbot caught every runner.'}</p>
     <div class="player">Time <span>${clock(state.time)}</span></div>
     <div class="player">Olives <span>${state.collected.length} / ${olives.length}</span></div>
     <div class="player">Escaped <span>${escaped.length} / ${state.players.length}</span></div>
     ${host ? button('retry','Play again',true) : '<p>Waiting for the host to restart…</p>'}
     ${button('leave','Main menu')}`,leave)
-  if (host) $('retry').onclick = ()=>send({type:'start'})
+  if (host) $('retry').onclick = ()=>solo ? startSolo() : send({type:'start'})
   $('leave').onclick = leave
 }
 
 function pause() {
   if (state?.phase !== 'playing') return
   resetInput()
-  if (!state.code) send({type:'pause',paused:true})
+  solo?.pause(true)
   show(state.code?'Game menu':'Paused',`
     ${state.code?'<p>The multiplayer round is still running.</p>':''}
     ${button('resume','Resume',true)}
@@ -197,7 +197,7 @@ function pause() {
 }
 
 function resume() {
-  if (!state.code) send({type:'pause',paused:false})
+  solo?.pause(false)
   panel.close()
   lock()
 }
@@ -208,7 +208,7 @@ function send(msg) {
 
 function leave() {
   const old = socket
-  socket = state = null
+  socket = state = solo = null
   old?.close()
   resetInput()
   document.exitPointerLock?.()
@@ -218,7 +218,14 @@ function leave() {
   document.activeElement?.blur()
 }
 
+function startSolo() {
+  solo.start()
+  receive(structuredClone(solo.state))
+}
+
+let connectionAttempt = 0
 async function connect(type,code='') {
+  const attempt = ++connectionAttempt
   const name = $('name')?.value.trim() || 'Player'
   if (type !== 'solo') localStorage.setItem('olive-name',name)
   show('Connecting…','<p>Opening the warehouse…</p>',leave)
@@ -233,17 +240,22 @@ async function connect(type,code='') {
     toast('Unable to load the warehouse. Check WebGL 2 support and reload.')
     return
   }
-  if (!panel.open || cancel !== leave) return
+  if (attempt !== connectionAttempt || !panel.open || cancel !== leave) return
+  if (type === 'solo') {
+    solo = new Game('')
+    id = 'solo'
+    solo.join(id,name)
+    return startSolo()
+  }
   const ws = new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`)
   socket = ws
-  ws.onopen = ()=>send({type,name,code})
+  ws.onopen = ()=>{ if (socket === ws) send({type,name,code}) }
   ws.onmessage = e=>{
     if (socket !== ws) return
     const msg = JSON.parse(e.data)
     if (msg.type === 'error') {
       leave()
-      if (type === 'solo') toast(msg.message)
-      else multiplayer(msg.message)
+      multiplayer(msg.message)
     }
     if (msg.type === 'welcome') id = msg.id
     if (msg.type === 'state') receive(msg)
@@ -251,7 +263,7 @@ async function connect(type,code='') {
   ws.onclose = ()=>{
     if (socket !== ws) return
     leave()
-    toast('Connection lost. Please try again.')
+    toast('Multiplayer server unavailable. Reconnect or try Play Solo.')
   }
 }
 
@@ -285,12 +297,17 @@ function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.min(.1,(now-previousFrame)/1000)
   previousFrame = now
-  if (state?.phase !== 'playing' || state.paused) return
+  if (state?.phase !== 'playing' || solo?.state.paused) return
   const me = state.players.find(p=>p.id===id)
   const focus = me.status === 'alive' ? me : state.players.find(p=>p.status==='alive')
   if (playing()) {
     const input = movement(dt)
-    if (me === focus && now-lastSend >= 16) {
+    if (solo) {
+      solo.input(id,{...input,seq:++seq})
+      solo.tick(dt)
+      receive(structuredClone(solo.state))
+      if (!playing()) return
+    } else if (me === focus && now-lastSend >= 16) {
       send({type:'input',...input,seq:++seq})
       lastSend = now
     }

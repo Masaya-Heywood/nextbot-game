@@ -34,30 +34,22 @@ async function startServer(t) {
   }
 }
 
-test('solo starts immediately, acknowledges movement, and supports pause and resume', { timeout: 5000 }, async t => {
+test('only a valid lobby code grants access and the server acknowledges movement', { timeout: 5000 }, async t => {
   const connect = await startServer(t)
-  const solo = await connect()
-  solo.send({ type: 'solo', name: '  Alex ' })
-  const { id } = await solo.read('welcome')
-  const state = await solo.read('state')
+  const host = await connect()
+  host.send({ type: 'create', name: '  Alex ' })
+  const { id } = await host.read('welcome')
+  const state = await host.read('state')
   assert.equal(typeof id, 'string')
-  assert.equal(state.code, '')
-  assert.equal(state.phase, 'playing')
   assert.equal(state.host, id)
   assert.equal(state.players[0].name, 'Alex')
-  solo.send({ type: 'input', x: 0, z: -1, sprint: true, seq: 9 })
-  const moved = await solo.read('state', s => s.players[0].seq === 9)
-  assert.ok(moved.players[0].z < state.players[0].z)
-  solo.send({ type: 'pause', paused: true })
-  const paused = await solo.read('state', s => s.paused)
   const other = await connect()
   other.send({ type: 'join', code: id })
   assert.match((await other.read('error')).message, /not found/)
-  solo.send({ type: 'pause', paused: false })
-  const resumed = await solo.read('state', s => !s.paused)
-  assert.equal(paused.time, resumed.time)
-  assert.deepEqual(paused.players, resumed.players)
-  await solo.read('state', s => s.time > paused.time)
+  host.send({ type: 'start' })
+  host.send({ type: 'input', x: 0, z: -1, sprint: true, seq: 9 })
+  const moved = await host.read('state', s => s.players[0].seq === 9)
+  assert.ok(moved.players[0].z < state.players[0].z)
 })
 
 test('rooms enforce capacity, host start, late join, disconnect and multiplayer pause rules', { timeout: 5000 }, async t => {
