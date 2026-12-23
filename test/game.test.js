@@ -66,7 +66,7 @@ test('idle solo player has a head start, takes a small first hit, loses and can 
   const initial = structuredClone(game.state)
   const [p] = game.state.players
   while (p.hp === 100 && game.state.time < 15) game.tick(1 / 30)
-  assert.ok(game.state.time > 7)
+  assert.ok(game.state.time > 10)
   assert.equal(p.hp, 92)
   game.tick(0.1)
   assert.equal(p.hp, 92)
@@ -82,7 +82,7 @@ test('danger increases speed and damage; the monster hunts the nearest live play
   for (const [index, damage] of [8, 14, 22, 30].entries()) {
     const game = playing(3)
     const s = game.state
-    s.time = index * 25
+    s.time = Math.max(3, index * 25)
     Object.assign(s.players[1], { x: 2, z: -13.5 })
     Object.assign(s.players[2], { x: -1, z: -13.5, status: 'out' })
     game.tick(0.1)

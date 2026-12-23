@@ -214,7 +214,7 @@ export function warehouse(scene, glow) {
   sign('EXIT',exit.x,4.5,doorZ,Math.PI,3,1.1,'#eaffed','#096047')
   const beacon = halo(exit.x,3.9,doorZ-.5,7,0xff3211)
   const pad = new T.Mesh(new T.RingGeometry(1.64,1.8,48),
-    new T.MeshBasicMaterial({color:0xff503c,side:T.DoubleSide}))
+    new T.MeshBasicMaterial({color:0xbeff29,side:T.DoubleSide}))
   pad.position.set(exit.x,.025,exit.z)
   pad.rotation.x = -Math.PI/2
   scene.add(pad)
@@ -226,8 +226,8 @@ export function warehouse(scene, glow) {
   })
   scene.add(batch)
   return unlocked => {
-    pad.material.color.set(unlocked ? 0xbeff29 : 0xff503c)
-    beacon.material.color.copy(pad.material.color)
+    pad.visible = unlocked
+    beacon.material.color.set(unlocked ? 0xbeff29 : 0xff503c)
     beacon.material.opacity = unlocked ? .9 : .4
   }
 }

@@ -1,6 +1,6 @@
 import { exit, olives } from '../world.js'
 import { sound, music } from './audio.js'
-import { camera } from './input.js'
+import { camera, controllerConnected } from './input.js'
 
 const $ = id=>document.getElementById(id)
 const distance = (a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
@@ -29,7 +29,7 @@ export function updateHud(state,previous,me,focus) {
   const nearest = remaining.sort((a,b)=>distance(a,focus)-distance(b,focus))[0] ?? exit
   const gap = distance(monster,focus)
   if (!previous) {
-    notice('Find the six olives',time)
+    notice(`Find all ${olives.length} olives`,time)
     hitTime = -1
   } else {
     if (previous.tier !== tier) notice(`Danger: ${levels[tier-1]}`,time)
@@ -47,8 +47,8 @@ export function updateHud(state,previous,me,focus) {
   $('count').textContent = `${collected.length} / ${olives.length}`
   $('task').textContent = remaining.length ? 'Collect olives' : 'Reach the exit'
   $('timer').textContent = clock(time)
-  $('danger').textContent = `Risk: ${levels[tier-1]}`
-  $('danger').style.color = ['#bcfb29','#ffc26d','#ff8b41','#ff5442'][tier-1]
+  $('danger').textContent = gap < 5 ? 'Run!' : `Risk: ${levels[tier-1]}`
+  $('danger').style.color = gap < 5 ? '#ff5442' : ['#bcfb29','#ffc26d','#ff8b41','#ff5442'][tier-1]
   $('hp').textContent = focus.hp
   $('health').style.width = `${focus.hp}%`
   $('stamina').style.width = `${focus.stamina}%`
@@ -60,7 +60,7 @@ export function updateHud(state,previous,me,focus) {
   mark('enemy',focus,monster)
   $('enemy').hidden = gap > 20
   $('range').textContent = `${remaining.length ? 'Olive' : 'Exit'} · ${Math.ceil(distance(focus,nearest))} m`
-  $('hint').textContent = time > 8 ? '' : navigator.getGamepads?.().some(Boolean)
+  $('hint').textContent = time > 8 ? '' : controllerConnected()
     ? 'Left stick: move · Right stick: look · RT: sprint'
     : `WASD: move · ${document.pointerLockElement ? 'Mouse' : 'Drag'}: look · Shift: sprint`
   music(gap,tier)

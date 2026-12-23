@@ -140,7 +140,7 @@ export function createScene(container) {
   let distance = 4.65
   const look = new T.Ray()
   const hit = new T.Vector3()
-  let lastFocus = null
+  const offset = new T.Vector3()
   function draw(state,focus,view,dt,reset) {
     const follow = 1-Math.exp(-dt*18)
     players.forEach(({root,animate},i)=>{
@@ -153,7 +153,7 @@ export function createScene(container) {
       animate(T.MathUtils.lerp(root.position.x,player.x,blend),
         T.MathUtils.lerp(root.position.z,player.z,blend),dt,snap)
     })
-    const tracked = players.find(p=>p.root.name === focus.id).root
+    const tracked = players[state.players.findIndex(p=>p.id===focus.id)].root
     const yaw = view.yaw + (view.behind ? Math.PI : 0)
     look.origin.copy(tracked.position)
     look.origin.y = 1.53
@@ -168,8 +168,10 @@ export function createScene(container) {
     look.at(distance,camera.position)
     camera.up.copy(up)
     camera.lookAt(look.origin)
-    lastFocus = focus.id
-    monster.position.lerp(new T.Vector3(state.monster.x,0,state.monster.z),reset ? 1 : follow)
+    monster.position.lerp(offset.set(state.monster.x,0,state.monster.z),reset ? 1 : follow)
+    // A pursuer directly between the camera and runner must not block the escape route.
+    const behind = offset.subVectors(monster.position,tracked.position).dot(look.direction)
+    bot.material.opacity = behind > .3 && behind < distance ? .27 : 1
     bot.position.y = 1.88+Math.sin(state.time*6)*.16
     bot.material.rotation = Math.sin(state.time*4)*.075
     pickups.forEach((update,i)=>update(state.time,state.collected.includes(i)))

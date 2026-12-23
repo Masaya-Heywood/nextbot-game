@@ -6,6 +6,7 @@ const stick = document.querySelector('#stick')
 const run = document.querySelector('#run')
 const touch = {x:0,y:0}
 let drag, previous = [], lastAxis = 0, pad
+export const controllerConnected = ()=>Boolean(pad)
 export const camera = {yaw:0, pitch:.32, behind:false}
 const clamp = (n,min,max) => Math.min(max,Math.max(min,n))
 const axis = n => Math.abs(n) > .16 ? n : 0
@@ -80,7 +81,7 @@ export function bindInput(isPlaying, pause, back) {
 
   function poll() {
     requestAnimationFrame(poll)
-    const current = Array.from(navigator.getGamepads?.() ?? []).find(Boolean)
+    const current = navigator.getGamepads?.().find(Boolean)
     if (Boolean(current) !== Boolean(pad)) {
       document.querySelector('#padState').textContent = current ? 'Controller connected' : 'Controller supported'
       previous = []
@@ -114,7 +115,13 @@ export function bindInput(isPlaying, pause, back) {
     previous = pad.buttons.map(b=>b.pressed)
     lastAxis = direction
   }
-  poll()
+  // Embedded browsers can disable Gamepad access via Permissions Policy.
+  try {
+    navigator.getGamepads?.()
+    poll()
+  } catch {
+    document.querySelector('#padState').textContent = 'Keyboard & mouse'
+  }
 }
 
 export function movement(dt) {

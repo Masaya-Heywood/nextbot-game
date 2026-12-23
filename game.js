@@ -113,7 +113,7 @@ export class Game {
         closest = p
       }
     }
-    if (closest) chase(s.monster, closest, level.speed * dt)
+    if (closest && s.time >= 3) chase(s.monster, closest, level.speed * dt)
     for (const p of alive) {
       const c = this.controls.get(p.id)
       const gap = distance(p, s.monster)
