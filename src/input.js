@@ -85,7 +85,6 @@ export function bindInput(isPlaying, pause, back) {
   run.onclick = () => run.classList.toggle('active')
 
   function poll() {
-    requestAnimationFrame(poll)
     const current = navigator.getGamepads?.().find(Boolean)
     if (Boolean(current) !== Boolean(pad)) {
       document.querySelector('#padState').textContent = current
@@ -125,8 +124,9 @@ export function bindInput(isPlaying, pause, back) {
   }
   // Embedded browsers can disable Gamepad access via Permissions Policy.
   try {
-    navigator.getGamepads?.()
     poll()
+    // Sample short button presses independently of the WebGL frame rate.
+    if (navigator.getGamepads) setInterval(poll, 1000 / 60)
   } catch {
     document.querySelector('#padState').textContent = 'Keyboard & mouse'
   }

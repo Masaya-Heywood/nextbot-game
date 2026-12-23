@@ -368,16 +368,20 @@ function receive(next) {
 
 function frame(now) {
   requestAnimationFrame(frame)
-  const dt = Math.min(0.1, (now - previousFrame) / 1000)
+  const dt = Math.min(0.5, (now - previousFrame) / 1000)
   previousFrame = now
   if (state?.phase !== 'playing' || solo?.state.paused) return
   const me = state.players.find((p) => p.id === id)
   const focus = me.status === 'alive' ? me : state.players.find((p) => p.status === 'alive')
   if (playing()) {
-    const input = movement(dt)
+    const input = movement(Math.min(dt, 0.1))
     if (solo) {
-      solo.input(id, { ...input, seq: ++seq })
-      solo.tick(dt)
+      // Preserve the chase clock on slower devices without stepping through walls or pickups.
+      const steps = Math.ceil(dt * 30)
+      for (let i = 0; i < steps; i++) {
+        solo.input(id, { ...input, seq: ++seq })
+        solo.tick(dt / steps)
+      }
       receive(structuredClone(solo.state))
       if (!playing()) return
     } else if (me === focus && now - lastSend >= 16) {

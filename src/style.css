@@ -221,7 +221,8 @@ input:not([type=range]) {
 #timer { font-variant-numeric: tabular-nums }
 #danger { color: #ffc26d }
 #pause { right: var(--edge); width: 48px }
-#party { top: calc(var(--edge) + 64px); font-size: 14px; line-height: 1.7 }
+#party { top: calc(var(--edge) + 64px); font-size: 16px; line-height: 1.65 }
+#party:not(:empty) { padding: 5px 12px; color: white; background: #071116df; border-radius: 6px }
 .vitals { bottom: var(--edge); display: grid; gap: 6px }
 .vitals>div { height: 20px }
 .vitals svg { width: 19px; color: var(--lime) }
