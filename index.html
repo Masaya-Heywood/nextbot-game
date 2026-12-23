@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>nextbot-game</title>
+    <!-- Relative paths so GitHub Pages works under /nextbot-game/ -->
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <h1>nextbot-game</h1>
+      <p>Starter workspace. Gameplay will be built here later.</p>
+      <canvas id="game" aria-label="Game canvas"></canvas>
+    </main>
+
+    <!-- Three.js via CDN (no bundler required for this starter) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
