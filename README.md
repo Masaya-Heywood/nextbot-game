@@ -1,4 +1,4 @@
-# Olive the Lights
+# Olive Delights
 
 A Three.js browser chase game for one to four stick figures and one very angry olive. The warehouse, PNG pursuer, and synthesized chase music are original to this game.
 
