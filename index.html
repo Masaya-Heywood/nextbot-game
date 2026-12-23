@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#050a0d" />
+    <title>Olive Delights — Nextbot Survival</title>
+    <link rel="icon" href="./olive.svg" />
+    <link rel="preload" href="./warehouse.jpg" as="image" />
+  </head>
+  <body>
+    <main id="menu">
+      <div class="art"></div>
+      <div class="home">
+        <h1 aria-label="Olive Delights">
+          <svg viewBox="0 0 500 341" aria-hidden="true">
+            <g class="ink">
+              <text x="-6" y="187" font-size="215" textLength="504" lengthAdjust="spacingAndGlyphs">OLIVE</text>
+              <text x="-3" y="300" font-size="119" textLength="500" lengthAdjust="spacingAndGlyphs">DELIGHTS</text>
+            </g>
+            <path d="M-8 318L54 312 34 315 213 310 187 313 465 310 421 314 506 315 337 324 375 321 213 330 244 326 9 338 18 332 -5 334 3 325 -16 326 42 319Z"/>
+            <path d="M92 338L361 326 264 332ZM380 323L476 318 435 322ZM-24 336L3 333 -17 337Z"/>
+          </svg>
+        </h1>
+        <nav aria-label="Play">
+          <button class="action primary" id="solo"><i data-lucide="play" class="filled"></i>Play solo<i data-lucide="chevrons-right"></i></button>
+          <button class="action" id="multi"><i data-lucide="users-round"></i>Multiplayer<i data-lucide="chevrons-right"></i></button>
+          <button class="action" id="guide"><i data-lucide="circle-help"></i>How to play<i data-lucide="chevrons-right"></i></button>
+        </nav>
+      </div>
+      <div class="tools">
+        <button id="sound" class="square" title="Mute audio" aria-label="Mute audio"><i data-lucide="volume-2"></i></button>
+        <button id="settings" class="square" title="Settings" aria-label="Settings"><i data-lucide="settings"></i></button>
+        <button id="fullscreen" class="square" title="Fullscreen" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+      </div>
+      <footer>
+        <span><i data-lucide="gamepad-2"></i><span id="padState">Controller supported</span></span>
+        <span>v1.0.0</span>
+      </footer>
+    </main>
+    <section id="game" hidden aria-label="Warehouse">
+      <div id="view"></div>
+      <div class="vignette"></div>
+      <div id="hurt"></div>
+      <div class="objective hud">
+        <img src="./olive.svg" alt="Olives" /><b id="count"></b>
+        <div id="task"></div>
+      </div>
+      <div class="clock hud"><i data-lucide="timer"></i><span id="timer">00:00</span><b id="danger"></b></div>
+      <button id="pause" class="square" title="Menu (Esc)" aria-label="Menu"><i data-lucide="pause"></i></button>
+      <div id="party"></div>
+      <div class="vitals hud">
+        <div><i data-lucide="heart" class="filled"></i><div class="bar"><div id="health"></div></div><b id="hp"></b></div>
+        <div><i data-lucide="zap" class="filled"></i><div class="bar"><div id="stamina"></div></div></div>
+      </div>
+      <div id="detector">
+        <div class="radar">
+          <span id="target"></span><span id="enemy"></span><i data-lucide="navigation-2" class="filled"></i>
+        </div>
+        <div id="range"></div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="spectate"></div>
+      <div id="hint"></div>
+      <div id="touch">
+        <div id="stick"><div></div></div>
+        <button id="run" class="square" aria-label="Toggle sprint"><i data-lucide="footprints"></i></button>
+      </div>
+    </section>
+    <dialog id="panel" aria-labelledby="heading"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
