@@ -173,7 +173,7 @@ export function createScene(container) {
   const pickups = olives.map((p) => collectible(scene, glow, p))
   const players = Array.from({ length: 4 }, (_, i) => runner(scene, glow, i))
   const monster = new T.Group()
-  const texture = new T.TextureLoader().load('/nextbot.png')
+  const texture = new T.TextureLoader().load(`${import.meta.env.BASE_URL}nextbot.png`)
   texture.colorSpace = T.SRGBColorSpace
   const bot = new T.Sprite(new T.SpriteMaterial({ map: texture, alphaTest: 0.15 }))
   bot.scale.set(3.05, 3.45, 1)

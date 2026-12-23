@@ -13,6 +13,8 @@ npm run dev
 
 Open `http://localhost:5173`. For production, run `npm run build` followed by `npm start`. Set `PORT` to change the port. `npm test` runs the simulation and WebSocket integration tests.
 
+The GitHub Pages site is the static build at `https://masaya-heywood.github.io/nextbot-game/`. Pages can host solo play. It cannot run the WebSocket server.
+
 **Solo** runs in the browser. **Multiplayer** requires the Node server. Have everyone open the same server address, choose Multiplayer, then create a room and share the four-letter code. The host starts the round once everyone has joined. On a LAN, use the host machine's network address instead of `localhost`. For internet play, forward WebSocket upgrades at `/ws` to the same server as the page. Rooms live in memory on a single server and disappear when everyone leaves.
 
 ## Play

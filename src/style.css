@@ -42,7 +42,7 @@ button svg { flex: none; stroke-width: 2.25 }
 }
 .art {
   z-index: -2;
-  background: url('/warehouse.jpg') 75% center / cover no-repeat;
+  background: url('../warehouse.jpg') 75% center / cover no-repeat;
 }
 #menu::after {
   content: '';
@@ -67,7 +67,7 @@ h1 {
 h1 svg { width: 100%; display: block; overflow: visible; fill: var(--lime) }
 h1 text { font-family: Anton, Impact, sans-serif; font-weight: 400 }
 h1 text + text { fill: var(--white) }
-.ink { mask: url('/grit.png') 0 0 / 100% 100% luminance }
+.ink { mask: url('../grit.png') 0 0 / 100% 100% luminance }
 nav {
   width: 78%;
   margin-left: 1%;

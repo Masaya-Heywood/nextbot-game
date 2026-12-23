@@ -336,7 +336,11 @@ async function connect(type, code = '') {
   ws.onclose = () => {
     if (socket !== ws) return
     leave()
-    toast('Multiplayer server unavailable. Reconnect or try Play Solo.')
+    toast(
+      location.hostname.endsWith('github.io')
+        ? 'GitHub Pages hosts solo play. Multiplayer needs the Node server.'
+        : 'Multiplayer server unavailable. Reconnect or try Play Solo.',
+    )
   }
 }
 
